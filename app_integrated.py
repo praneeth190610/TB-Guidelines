@@ -142,22 +142,43 @@ h1, h2, h3, h4 {
     letter-spacing: -0.5px;
 }
 
-/* Force dark readable text ONLY in the main content area, NEVER in the sidebar or buttons */
-[data-testid="stAppViewContainer"] .main p:not(button *),
-[data-testid="stAppViewContainer"] .main li,
-[data-testid="stAppViewContainer"] .main ul,
-[data-testid="stAppViewContainer"] .main ol,
-[data-testid="stAppViewContainer"] .main strong:not(button *),
-[data-testid="stAppViewContainer"] .main em:not(button *),
-[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] p:not(button *),
-[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] li,
-[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] ul,
-[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] ol,
-[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] strong:not(button *),
-[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] em:not(button *),
-[data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] p,
-[data-testid="stAppViewContainer"] .main label {
+/* Force dark readable text across ALL main content containers in both modern Streamlit (1.66+) and classic versions */
+[data-testid="stMain"] p:not(button *),
+[data-testid="stMain"] li,
+[data-testid="stMain"] ul,
+[data-testid="stMain"] ol,
+[data-testid="stMain"] strong:not(button *),
+[data-testid="stMain"] em:not(button *),
+[data-testid="stMain"] span:not(button *):not([data-baseweb="tag"] span),
+[data-testid="stMain"] small,
+[data-testid="stMain"] [data-testid="stCaptionContainer"],
+[data-testid="stMain"] [data-testid="stCaptionContainer"] *,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p:not(button *),
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] span:not(button *):not([data-baseweb="tag"] span),
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] strong:not(button *),
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] em:not(button *),
+[data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+[data-testid="stMain"] label,
+.block-container p:not(button *),
+.block-container li,
+.block-container strong:not(button *),
+.block-container em:not(button *),
+.block-container span:not(button *):not([data-baseweb="tag"] span),
+.block-container small,
+.block-container [data-testid="stCaptionContainer"],
+.block-container [data-testid="stCaptionContainer"] *,
+.block-container [data-testid="stMarkdownContainer"] p:not(button *),
+.block-container [data-testid="stMarkdownContainer"] span:not(button *):not([data-baseweb="tag"] span),
+.block-container [data-testid="stWidgetLabel"] p,
+.block-container label,
+.main p:not(button *),
+.main li,
+.main strong:not(button *),
+.main em:not(button *),
+.main [data-testid="stCaptionContainer"] *,
+.main [data-testid="stMarkdownContainer"] p:not(button *) {
     color: #142B3B !important;
+    -webkit-text-fill-color: #142B3B !important;
 }
 
 [data-testid="stAppViewContainer"] .main code {
@@ -273,11 +294,10 @@ section[data-testid="stSidebar"] hr {
 .hero p,
 .hero div,
 .hero span,
-[data-testid="stAppViewContainer"] .main .hero,
-[data-testid="stAppViewContainer"] .main .hero *,
-[data-testid="stMarkdownContainer"] .hero,
-[data-testid="stMarkdownContainer"] .hero * {
+[data-testid="stAppViewContainer"] .hero,
+[data-testid="stAppViewContainer"] .hero * {
     color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
 }
 
 .hero .eyebrow {
