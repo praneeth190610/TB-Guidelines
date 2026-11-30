@@ -143,40 +143,40 @@ h1, h2, h3, h4 {
 }
 
 /* Force dark readable text across ALL main content containers in both modern Streamlit (1.66+) and classic versions */
-[data-testid="stMain"] p:not(button *),
-[data-testid="stMain"] li,
-[data-testid="stMain"] ul,
-[data-testid="stMain"] ol,
-[data-testid="stMain"] strong:not(button *),
-[data-testid="stMain"] em:not(button *),
-[data-testid="stMain"] span:not(button *):not([data-baseweb="tag"] span),
-[data-testid="stMain"] small,
+[data-testid="stMain"] p:not(button *):not(.hero *):not([class*="hero"] *),
+[data-testid="stMain"] li:not(.hero *),
+[data-testid="stMain"] ul:not(.hero *),
+[data-testid="stMain"] ol:not(.hero *),
+[data-testid="stMain"] strong:not(button *):not(.hero *),
+[data-testid="stMain"] em:not(button *):not(.hero *),
+[data-testid="stMain"] span:not(button *):not([data-baseweb="tag"] span):not(.hero *),
+[data-testid="stMain"] small:not(.hero *),
 [data-testid="stMain"] [data-testid="stCaptionContainer"],
 [data-testid="stMain"] [data-testid="stCaptionContainer"] *,
-[data-testid="stMain"] [data-testid="stMarkdownContainer"] p:not(button *),
-[data-testid="stMain"] [data-testid="stMarkdownContainer"] span:not(button *):not([data-baseweb="tag"] span),
-[data-testid="stMain"] [data-testid="stMarkdownContainer"] strong:not(button *),
-[data-testid="stMain"] [data-testid="stMarkdownContainer"] em:not(button *),
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p:not(button *):not(.hero *):not([class*="hero"] *),
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] span:not(button *):not([data-baseweb="tag"] span):not(.hero *),
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] strong:not(button *):not(.hero *),
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] em:not(button *):not(.hero *),
 [data-testid="stMain"] [data-testid="stWidgetLabel"] p,
 [data-testid="stMain"] label,
-.block-container p:not(button *),
-.block-container li,
-.block-container strong:not(button *),
-.block-container em:not(button *),
-.block-container span:not(button *):not([data-baseweb="tag"] span),
-.block-container small,
+.block-container p:not(button *):not(.hero *):not([class*="hero"] *),
+.block-container li:not(.hero *),
+.block-container strong:not(button *):not(.hero *),
+.block-container em:not(button *):not(.hero *),
+.block-container span:not(button *):not([data-baseweb="tag"] span):not(.hero *),
+.block-container small:not(.hero *),
 .block-container [data-testid="stCaptionContainer"],
 .block-container [data-testid="stCaptionContainer"] *,
-.block-container [data-testid="stMarkdownContainer"] p:not(button *),
-.block-container [data-testid="stMarkdownContainer"] span:not(button *):not([data-baseweb="tag"] span),
+.block-container [data-testid="stMarkdownContainer"] p:not(button *):not(.hero *):not([class*="hero"] *),
+.block-container [data-testid="stMarkdownContainer"] span:not(button *):not([data-baseweb="tag"] span):not(.hero *),
 .block-container [data-testid="stWidgetLabel"] p,
 .block-container label,
-.main p:not(button *),
-.main li,
-.main strong:not(button *),
-.main em:not(button *),
+.main p:not(button *):not(.hero *):not([class*="hero"] *),
+.main li:not(.hero *),
+.main strong:not(button *):not(.hero *),
+.main em:not(button *):not(.hero *),
 .main [data-testid="stCaptionContainer"] *,
-.main [data-testid="stMarkdownContainer"] p:not(button *) {
+.main [data-testid="stMarkdownContainer"] p:not(button *):not(.hero *):not([class*="hero"] *) {
     color: #142B3B !important;
     -webkit-text-fill-color: #142B3B !important;
 }
@@ -278,7 +278,11 @@ section[data-testid="stSidebar"] hr {
 
 /* Hero section */
 
-.hero {
+/* Hero section - Highest Specificity Pure White Text */
+.hero,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero,
+[data-testid="stMain"] .hero,
+.block-container .hero {
     background: linear-gradient(120deg, #142B3B 0%, #1E4855 65%, #287C78 100%) !important;
     padding: 43px 42px;
     border-radius: 18px;
@@ -288,41 +292,68 @@ section[data-testid="stSidebar"] hr {
     overflow: hidden;
 }
 
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero *,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero h1,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero p,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero div,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero span,
+[data-testid="stMain"] .hero,
+[data-testid="stMain"] .hero *,
+[data-testid="stMain"] .hero h1,
+[data-testid="stMain"] .hero p,
+.block-container .hero,
+.block-container .hero *,
+.block-container .hero h1,
+.block-container .hero p,
+[data-testid="stAppViewContainer"] .hero,
+[data-testid="stAppViewContainer"] .hero *,
 .hero,
 .hero *,
 .hero h1,
 .hero p,
 .hero div,
-.hero span,
-[data-testid="stAppViewContainer"] .hero,
-[data-testid="stAppViewContainer"] .hero * {
+.hero span {
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero .eyebrow,
 .hero .eyebrow {
-    color: #B8D9D2 !important;
+    color: #A5D6CD !important;
+    -webkit-text-fill-color: #A5D6CD !important;
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: 2px;
     font-weight: 700;
 }
 
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero h1,
 .hero h1 {
     color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
     font-size: clamp(27px, 3vw, 39px);
     font-weight: 800;
     margin: 15px 0;
 }
 
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero p,
 .hero p {
-    color: #E0EBEA !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
     font-size: 15px;
+    line-height: 1.6;
 }
 
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] .hero .hero-note,
 .hero .hero-note {
-    color: #BBDAD5 !important;
-    font-size: 13px;
+    color: #B2D8D0 !important;
+    -webkit-text-fill-color: #B2D8D0 !important;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
     margin-top: 20px;
 }
 
@@ -1715,13 +1746,13 @@ if page == "Dashboard":
 
     st.markdown("""
     <div class="hero" style="background: linear-gradient(120deg, #142B3B 0%, #1E4855 65%, #287C78 100%) !important; padding: 40px; border-radius: 18px; margin-bottom: 28px;">
-        <div class="eyebrow" style="color: #A5D6CD !important; font-size: 11px; letter-spacing: 2px; font-weight: 700; text-transform: uppercase;">Healthcare Research Intelligence</div>
-        <h1 style="color: #FFFFFF !important; font-size: clamp(26px, 3vw, 38px); font-weight: 800; margin: 14px 0 10px 0; letter-spacing: -0.5px;">Intelligent TB Guideline Analysis</h1>
-        <p style="color: #E2EFEA !important; font-size: 15px; line-height: 1.6; max-width: 900px; margin-bottom: 16px;">
+        <div class="eyebrow" style="color: #A5D6CD !important; -webkit-text-fill-color: #A5D6CD !important; font-size: 11px; letter-spacing: 2px; font-weight: 700; text-transform: uppercase;">Healthcare Research Intelligence</div>
+        <h1 style="color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; font-size: clamp(26px, 3vw, 38px); font-weight: 800; margin: 14px 0 10px 0; letter-spacing: -0.5px;">Intelligent Tuberculosis Guideline Analysis</h1>
+        <p style="color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; font-size: 15px; line-height: 1.6; max-width: 900px; margin-bottom: 16px;">
             A unified LLM + RAG research platform for exploring,
             retrieving and comparing tuberculosis guideline recommendations.
         </p>
-        <div class="hero-note" style="color: #B2D8D0 !important; font-size: 12px; font-weight: 700; letter-spacing: 1.5px;">
+        <div class="hero-note" style="color: #B2D8D0 !important; -webkit-text-fill-color: #B2D8D0 !important; font-size: 12px; font-weight: 700; letter-spacing: 1.5px;">
             RETRIEVE &nbsp; · &nbsp; COMPARE &nbsp; · &nbsp;
             UNDERSTAND &nbsp; · &nbsp; VERIFY
         </div>
@@ -2685,8 +2716,8 @@ elif page == "Analysis & Evaluation":
 
 st.markdown("""
 <div class="footer">
-    <strong>TB INTELLIGENCE</strong><br>
-    Intelligent TB Guideline Analysis<br>
+    <strong>TUBERCULOSIS INTELLIGENCE</strong><br>
+    Intelligent Tuberculosis Guideline Analysis<br>
     <span>Local LLM + Hybrid RAG Research Platform · Evidence-first prototype</span>
 </div>
 """, unsafe_allow_html=True)
