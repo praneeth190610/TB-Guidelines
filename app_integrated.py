@@ -549,6 +549,98 @@ button div {
     overflow: hidden;
 }
 
+/* Markdown Tables & Chatbot Comparison Tables */
+table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    margin: 16px 0 !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+}
+
+thead tr {
+    background: #142B3B !important;
+    color: #FFFFFF !important;
+}
+
+th {
+    background: #142B3B !important;
+    color: #FFFFFF !important;
+    padding: 12px 14px !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    text-align: left !important;
+    border-bottom: 2px solid #287C78 !important;
+}
+
+td {
+    padding: 12px 14px !important;
+    font-size: 13px !important;
+    color: #1E293B !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    line-height: 1.5 !important;
+}
+
+tr:nth-child(even) td {
+    background: #F8FAFC !important;
+}
+
+tr:hover td {
+    background: #F1F5F9 !important;
+}
+
+/* Chat Messages Card Styling */
+[data-testid="stChatMessage"] {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 14px !important;
+    box-shadow: 0 2px 8px rgba(20,43,59,0.03) !important;
+}
+
+[data-testid="stChatMessage"] [data-testid="stChatMessageContent"] {
+    color: #1E293B !important;
+}
+
+[data-testid="stChatMessage"] [data-testid="stChatMessageContent"] p,
+[data-testid="stChatMessage"] [data-testid="stChatMessageContent"] li,
+[data-testid="stChatMessage"] [data-testid="stChatMessageContent"] span {
+    color: #1E293B !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+}
+
+[data-testid="stChatMessage"] h3,
+[data-testid="stChatMessage"] h4 {
+    color: #142B3B !important;
+    margin-top: 14px !important;
+    margin-bottom: 8px !important;
+}
+
+/* Chat Input Bar */
+[data-testid="stChatInput"] {
+    background: #FFFFFF !important;
+    border-radius: 14px !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: 0 4px 16px rgba(20,43,59,0.06) !important;
+}
+
+[data-testid="stChatInput"] textarea {
+    color: #142B3B !important;
+    font-size: 14px !important;
+}
+
+[data-testid="stChatInput"] button {
+    background: #287C78 !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+}
+
 /* Evidence cards */
 
 .evidence-card {
@@ -1877,18 +1969,18 @@ elif page == "Version Comparison":
 
         st.markdown("**Suggested Comparison Topics:**")
         topic_suggestions = [
-            "Rapid molecular testing and second-line LPA",
-            "Bedaquiline and shorter MDR-TB regimens",
-            "Infection control measures for preventing TB transmission",
-            "Management of non-tuberculous mycobacteria NTM",
-            "BPaLM eligibility criteria and pretomanid"
+            ("🔬 Molecular Testing & LPA", "Rapid molecular testing and second-line LPA"),
+            ("💊 Bedaquiline & Shorter Regimens", "Bedaquiline and shorter MDR-TB regimens"),
+            ("🛡️ Infection Prevention & Control", "Infection control measures for preventing TB transmission"),
+            ("🦠 Non-Tuberculous Mycobacteria (NTM)", "Management of non-tuberculous mycobacteria NTM"),
+            ("🧬 6-Month BPaLM & Pretomanid", "BPaLM eligibility criteria and pretomanid")
         ]
         sug_cols = st.columns(len(topic_suggestions))
-        for i, col in enumerate(sug_cols):
-            with col:
-                if st.button(f"📌 {topic_suggestions[i][:22]}...", key=f"sug_{i}"):
-                    st.session_state["comparison_topic"] = topic_suggestions[i]
-                    st.session_state["active_comp_key"] = f"{old_year}|{new_year}|{topic_suggestions[i].strip().lower()}"
+        for i, (display_lbl, full_topic) in enumerate(topic_suggestions):
+            with sug_cols[i]:
+                if st.button(display_lbl, key=f"sug_{i}", use_container_width=True, help=full_topic):
+                    st.session_state["comparison_topic"] = full_topic
+                    st.session_state["active_comp_key"] = f"{old_year}|{new_year}|{full_topic.strip().lower()}"
 
         topic_val = st.session_state.get("comparison_topic", "")
 
