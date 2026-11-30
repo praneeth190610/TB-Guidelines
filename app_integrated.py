@@ -492,6 +492,23 @@ button[kind="primary"] {
 }
 
 /* Force pure white text on every element inside any button with highest specificity */
+[data-testid="stMain"] button,
+[data-testid="stMain"] button *,
+[data-testid="stMain"] button p,
+[data-testid="stMain"] button span,
+[data-testid="stMain"] button div,
+[data-testid="stMain"] button [data-testid="stMarkdownContainer"],
+[data-testid="stMain"] button [data-testid="stMarkdownContainer"] *,
+[data-testid="stMain"] button [data-testid="stMarkdownContainer"] p,
+[data-testid="stMain"] button [data-testid="stMarkdownContainer"] span,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] button p,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] button span,
+.block-container button [data-testid="stMarkdownContainer"] p,
+.block-container button [data-testid="stMarkdownContainer"] span,
+.block-container button [data-testid="stMarkdownContainer"] div,
+.block-container button p,
+.block-container button span,
+.block-container button div,
 .stButton button,
 .stButton button *,
 .stButton button p,
@@ -2202,13 +2219,30 @@ elif page == "Evidence Explorer":
     tab_search, tab_browse = st.tabs(["🔍 Semantic & Keyword Search", "📄 Direct Page Inspector"])
 
     with tab_search:
+        st.markdown("**Suggested Clinical Search Topics:**")
+        exp_suggestions = [
+            ("💊 Bedaquiline & Pretomanid", "Bedaquiline and Pretomanid MDR-TB"),
+            ("🔬 TrueNat & CBNAAT Testing", "Rapid molecular diagnostic CBNAAT and TrueNat"),
+            ("🛡️ Drug Safety Monitoring (aDSM)", "Active drug safety monitoring and ECG QT prolongation"),
+            ("👥 Universal DST (UDST)", "Universal drug susceptibility testing criteria"),
+            ("🏛️ Direct Benefit Transfer (Nikshay)", "Nikshay Poshan Yojana financial nutritional incentive"),
+            ("🦠 Non-Tuberculous Mycobacteria", "Management of non-tuberculous mycobacteria NTM")
+        ]
+        sug_exp_cols = st.columns(3)
+        for i, (display_lbl, full_term) in enumerate(exp_suggestions):
+            with sug_exp_cols[i % 3]:
+                if st.button(display_lbl, key=f"exp_sug_{i}", use_container_width=True, help=full_term):
+                    st.session_state["exp_search_query"] = full_term
+
         c1, c2 = st.columns([1, 2])
         with c1:
             explorer_years = ["All Guidelines"] + YEARS
             selected_year_exp = st.selectbox("Guideline edition", explorer_years)
         with c2:
+            search_val = st.session_state.get("exp_search_query", "")
             search_query = st.text_input(
                 "Search term or clinical concept",
+                value=search_val,
                 placeholder="Example: infection control, Bedaquiline, LPA, Nikshay, pediatric..."
             )
 
@@ -2231,17 +2265,44 @@ elif page == "Evidence Explorer":
         st.markdown("### Inspect Raw Extracted Guideline Pages")
         st.caption("Verify any extracted page directly from `extracted_pages.jsonl` (1,012 pages total).")
 
+        st.markdown("**Quick Landmark Pages:**")
+        milestone_pages = [
+            ("📄 2016 TOG p. 24 (Smear & Culture)", "2016", 24),
+            ("📄 2017 PMDT p. 46 (Shorter Regimen)", "2017", 46),
+            ("📄 2021 PMDT p. 86 (All-Oral Regimen)", "2021", 86),
+            ("📄 2025 National p. 31 (6-Mo BPaLM)", "2025", 31)
+        ]
+        ms_cols = st.columns(4)
+        for i, (label, y, pg) in enumerate(milestone_pages):
+            with ms_cols[i]:
+                if st.button(label, key=f"ms_pg_{i}", use_container_width=True):
+                    st.session_state["browse_yr"] = y
+                    st.session_state["browse_pg"] = pg
+                    st.rerun()
+
         bc1, bc2 = st.columns(2)
         with bc1:
-            browse_year = st.selectbox("Select Guideline Edition", YEARS, key="browse_yr")
+            browse_yr_val = st.session_state.get("browse_yr", "2017")
+            browse_year = st.selectbox(
+                "Select Guideline Edition",
+                YEARS,
+                index=YEARS.index(browse_yr_val) if browse_yr_val in YEARS else 1,
+                key="browse_yr_widget"
+            )
+            if browse_year != browse_yr_val:
+                st.session_state["browse_yr"] = browse_year
         with bc2:
             max_pages = {"2016": 276, "2017": 320, "2021": 334, "2025": 82}[browse_year]
+            default_pg = st.session_state.get("browse_pg", 46 if browse_year == "2017" else (31 if browse_year == "2025" else 1))
+            default_pg = min(default_pg, max_pages)
             browse_page = st.number_input(
                 f"PDF Page Number (1 to {max_pages})",
                 min_value=1,
                 max_value=max_pages,
-                value=46 if browse_year == "2017" else (31 if browse_year == "2025" else 1)
+                value=default_pg,
+                key="browse_pg_input"
             )
+            st.session_state["browse_pg"] = browse_page
 
         pages_data = load_extracted_pages()
         matched_record = next(
