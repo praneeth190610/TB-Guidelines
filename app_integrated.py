@@ -142,21 +142,21 @@ h1, h2, h3, h4 {
     letter-spacing: -0.5px;
 }
 
-/* Force dark readable text across main markdown containers and content, but NEVER inside buttons */
-[data-testid="stAppViewContainer"] .main p:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
+/* Force dark readable text ONLY in the main content area, NEVER in the sidebar or buttons */
+[data-testid="stAppViewContainer"] .main p:not(button *),
 [data-testid="stAppViewContainer"] .main li,
 [data-testid="stAppViewContainer"] .main ul,
 [data-testid="stAppViewContainer"] .main ol,
-[data-testid="stAppViewContainer"] .main strong:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
-[data-testid="stAppViewContainer"] .main em:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
-[data-testid="stMarkdownContainer"]:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *) p:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
-[data-testid="stMarkdownContainer"] li,
-[data-testid="stMarkdownContainer"] ul,
-[data-testid="stMarkdownContainer"] ol,
-[data-testid="stMarkdownContainer"] strong:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
-[data-testid="stMarkdownContainer"] em:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
-[data-testid="stWidgetLabel"] p,
-[data-testid="stAppViewContainer"] label {
+[data-testid="stAppViewContainer"] .main strong:not(button *),
+[data-testid="stAppViewContainer"] .main em:not(button *),
+[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] p:not(button *),
+[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] li,
+[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] ul,
+[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] ol,
+[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] strong:not(button *),
+[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] em:not(button *),
+[data-testid="stAppViewContainer"] .main [data-testid="stWidgetLabel"] p,
+[data-testid="stAppViewContainer"] .main label {
     color: #142B3B !important;
 }
 
@@ -174,10 +174,13 @@ p {
     line-height: 1.7;
 }
 
-/* Sidebar */
+/* Sidebar - High-Contrast Pure White & Cyan Visibility */
 
-section[data-testid="stSidebar"] {
-    background: var(--navy) !important;
+section[data-testid="stSidebar"],
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div {
+    background: #142B3B !important;
+    background-color: #142B3B !important;
     border-right: 1px solid #284353 !important;
     min-width: 290px !important;
 }
@@ -191,8 +194,39 @@ section[data-testid="stSidebar"] {
     }
 }
 
-section[data-testid="stSidebar"] * {
-    color: #EAF1F2 !important;
+/* Force bright crisp white text across every element in the sidebar */
+section[data-testid="stSidebar"] *,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] div,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] h4,
+section[data-testid="stSidebar"] a,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] span,
+section[data-testid="stSidebar"] [data-testid="stRadio"],
+section[data-testid="stSidebar"] [data-testid="stRadio"] *,
+section[data-testid="stSidebar"] [data-testid="stRadio"] label,
+section[data-testid="stSidebar"] [data-testid="stRadio"] label *,
+section[data-testid="stSidebar"] [data-testid="stRadio"] label p,
+section[data-testid="stSidebar"] [data-testid="stRadio"] label span,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"],
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] *,
+[data-testid="stSidebar"] *,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] label p,
+[data-testid="stSidebar"] label span {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 section[data-testid="stSidebar"] h1 {
@@ -201,13 +235,24 @@ section[data-testid="stSidebar"] h1 {
 }
 
 section[data-testid="stSidebar"] [data-testid="stRadio"] label {
-    border-radius: 9px;
-    padding: 7px 10px;
-    transition: background 0.2s ease;
+    border-radius: 9px !important;
+    padding: 8px 12px !important;
+    margin-bottom: 4px !important;
+    transition: background 0.2s ease !important;
+    cursor: pointer !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-    background: #284858;
+    background: #1D3B4B !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+    background: #287C78 !important;
+    border-radius: 9px !important;
+}
+
+section[data-testid="stSidebar"] hr {
+    border-color: #284353 !important;
 }
 
 /* Hero section */
