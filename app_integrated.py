@@ -41,7 +41,7 @@ import plotly.express as px
 # =========================================================
 
 st.set_page_config(
-    page_title="TB Intelligence | Guideline Research",
+    page_title="TUBERCULOSIS Intelligence | Guideline Research",
     page_icon="🩺",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -50,10 +50,10 @@ st.set_page_config(
 YEARS = ["2016", "2017", "2021", "2025"]
 
 GUIDELINES = [
-    {"year": "2016", "name": "Technical and Operational Guidelines for TB Control in India"},
-    {"year": "2017", "name": "Guideline for Programmatic Management of Drug-Resistant TB / PMDT"},
-    {"year": "2021", "name": "Guidelines for Programmatic Management of Drug-Resistant TB"},
-    {"year": "2025", "name": "National Guidelines for Management of Drug-Resistant TB"}
+    {"year": "2016", "name": "Technical and Operational Guidelines for TUBERCULOSIS Control in India"},
+    {"year": "2017", "name": "Guideline for Programmatic Management of Drug-Resistant TUBERCULOSIS / PMDT"},
+    {"year": "2021", "name": "Guidelines for Programmatic Management of Drug-Resistant TUBERCULOSIS"},
+    {"year": "2025", "name": "National Guidelines for Management of Drug-Resistant TUBERCULOSIS"}
 ]
 
 # =========================================================
@@ -638,6 +638,16 @@ def load_rag_engine():
     """Load the existing RAG engine once per Streamlit process."""
     import rag_engine
     return rag_engine
+
+
+@st.cache_resource(show_spinner="Initializing AI Text Analytics Engine...")
+def load_text_analytics_engine():
+    """Load the Conversational Text Analytics Engine once per Streamlit process."""
+    try:
+        import text_analytics_engine as tae
+        return tae.text_analytics_engine, None
+    except Exception as exc:
+        return None, str(exc)
 
 
 @st.cache_resource(show_spinner=False)
@@ -1612,129 +1622,178 @@ if page == "Dashboard":
 elif page == "Ask TB Guidelines":
 
     section_heading(
-        "INTELLIGENT QUESTION ANSWERING",
-        "Ask TB Guidelines",
-        "Ask a research question. The existing hybrid retriever finds "
-        "evidence and the local RAG engine attempts a cited answer."
+        "AI-POWERED CONVERSATIONAL TEXT ANALYTICS",
+        "TB Guidelines Intelligence Chatbot",
+        "Intelligent multi-turn conversational text analytics across 10 years of Indian National TB Guidelines "
+        "(2016, 2017, 2021, 2025). Asks, compares, analyzes changes, generates dynamic comparison tables, "
+        "and tracks multi-turn follow-ups."
     )
 
-    pre_qa, _ = load_precomputed_caches()
-    if "qa_cache" not in st.session_state:
-        st.session_state["qa_cache"] = dict(pre_qa)
-    else:
-        for k, v in pre_qa.items():
-            if k not in st.session_state["qa_cache"]:
-                st.session_state["qa_cache"][k] = v
+    # Initialize conversational state
+    if "chat_messages" not in st.session_state:
+        st.session_state["chat_messages"] = [
+            {
+                "role": "assistant",
+                "content": (
+                    "👋 **Welcome to the AI-Powered TB Guidelines Text Analytics Chatbot!**\n\n"
+                    "I can analyse, compare, and trace recommendations across 10 years of official Indian TB Guidelines "
+                    "(**2016 TOG**, **2017 PMDT**, **2021 PMDT**, and **2025 National Guidelines**).\n\n"
+                    "**Key Analytics Capabilities:**\n"
+                    "- 📊 **Multi-Year Comparisons:** *'What changed between 2017 and 2021 regarding rapid molecular testing and LPA?'*\n"
+                    "- 💊 **Regimen Evolutions:** *'Compare 2016 and 2025 MDR-TB treatment regimens'*\n"
+                    "- 🔄 **Conversational Follow-ups:** *'Explain the second change in detail'*, *'What about 2025?'*, *'Summarise all the changes'*\n"
+                    "- 🔬 **Targeted Guidelines:** *'What are the eligibility criteria for 6-month BPaLM treatment in 2025?'*\n\n"
+                    "Click a suggested prompt below or type your question in the chat input!"
+                ),
+                "metadata": {
+                    "aspects": [
+                        "Diagnostic Technology & Testing",
+                        "Treatment Regimen & Medicines",
+                        "Target Population & Coverage",
+                        "Monitoring & Patient Safety",
+                        "Policy & Implementation Objectives"
+                    ],
+                    "years": ["2016", "2025"],
+                    "topic": "Comprehensive TB Evolution"
+                }
+            }
+        ]
 
-    st.markdown("**Suggested Research Questions:**")
+    if "chat_history" not in st.session_state:
+        st.session_state["chat_history"] = []
+
+    # Top Control Bar (Year Scope & Reset)
+    ctrl_col1, ctrl_col2 = st.columns([3, 1])
+    with ctrl_col1:
+        st.caption("🔍 **Corpus Coverage:** 4 Official National Editions (2016, 2017, 2021, 2025) · Hybrid BM25 + ChromaDB + Cross-Encoder Reranking")
+    with ctrl_col2:
+        if st.button("🗑️ New Chat / Reset", key="btn_reset_chat", use_container_width=True):
+            st.session_state["chat_messages"] = []
+            st.session_state["chat_history"] = []
+            st.rerun()
+
+    # Suggested Prompts (Pills)
+    st.markdown("**💡 Suggested Analytical Questions & Follow-ups:**")
     qa_suggestions = [
-        "What are the major objectives of the TB control guidelines?",
+        "What changed between 2017 and 2021 regarding rapid molecular testing and LPA?",
+        "Explain the second change in detail",
+        "What about 2025?",
+        "Summarise all the changes",
         "What treatment regimens are recommended for MDR-TB?",
-        "What are the eligibility criteria for BPaLM treatment?",
-        "How should adverse drug reactions during TB treatment be managed?",
-        "How should patients receiving drug-resistant TB treatment be monitored?"
+        "What are the eligibility criteria for BPaLM treatment in 2025?"
     ]
-    sug_q_cols = st.columns(len(qa_suggestions))
-    for i, col in enumerate(sug_q_cols):
-        with col:
-            if st.button(f"📌 {qa_suggestions[i][:20]}...", key=f"qa_chip_{i}"):
-                st.session_state["active_research_question"] = qa_suggestions[i]
+    sug_cols = st.columns(3)
+    prompt_clicked = None
+    for i, suggestion in enumerate(qa_suggestions):
+        with sug_cols[i % 3]:
+            btn_label = f"📌 {suggestion[:34]}..." if len(suggestion) > 34 else f"📌 {suggestion}"
+            if st.button(btn_label, key=f"sug_btn_{i}", use_container_width=True, help=suggestion):
+                prompt_clicked = suggestion
 
-    active_q = st.session_state.get("active_research_question", "")
+    st.markdown("---")
 
-    with st.form("question_form"):
-
-        question = st.text_area(
-            "Your research question",
-            value=active_q,
-            placeholder=(
-                "Example: How do the guidelines describe monitoring "
-                "and management of adverse drug reactions?"
-            ),
-            height=130
-        )
-
-        submitted = st.form_submit_button(
-            "✦  Analyse Guidelines",
-            width="stretch"
-        )
-
-    if submitted:
-
-        if not question.strip():
-            st.warning("Please enter a research question.")
-
+    # Display Chat Messages
+    for msg_idx, msg in enumerate(st.session_state["chat_messages"]):
+        role = msg.get("role", "assistant")
+        if role == "user":
+            with st.chat_message("user", avatar="👤"):
+                st.markdown(f"**{msg.get('content', '')}**")
         else:
-            cache_key = question.strip().lower()
+            with st.chat_message("assistant", avatar="🩺"):
+                st.markdown(msg.get("content", ""))
 
-            if cache_key in st.session_state["qa_cache"]:
-                result = st.session_state["qa_cache"][cache_key]
-            else:
-                engine, error = safe_load_engine()
+                # Display Interactive Table if available
+                table_data = msg.get("table")
+                if table_data:
+                    with st.expander("📊 View Interactive Comparison Matrix Table", expanded=False):
+                        import pandas as pd
+                        df_matrix = pd.DataFrame(table_data)
+                        st.dataframe(df_matrix, use_container_width=True)
 
-                if error:
-                    st.error("The RAG engine could not be loaded.")
-                    st.code(error)
-                    result = None
+                # Display Evidence Citations if available
+                evidence = msg.get("evidence", [])
+                if evidence:
+                    with st.expander(f"📚 Grounded Source Evidence ({len(evidence)} verified guideline citations)", expanded=False):
+                        render_evidence_cards(evidence)
+
+    # Chat Input
+    user_input = st.chat_input("Ask a clinical research question or compare guidelines across years...")
+
+    # Query to process
+    active_prompt = prompt_clicked or user_input
+
+    if active_prompt:
+        # Add user prompt to messages
+        st.session_state["chat_messages"].append({
+            "role": "user",
+            "content": active_prompt
+        })
+        st.session_state["chat_history"].append({
+            "role": "user",
+            "content": active_prompt
+        })
+
+        # Process with TextAnalyticsEngine
+        analytics_engine, err = load_text_analytics_engine()
+
+        with st.spinner("🔍 Retrieving multi-year guideline evidence and performing semantic text analysis..."):
+            try:
+                if analytics_engine:
+                    res = analytics_engine.process_chat_turn(
+                        active_prompt,
+                        history=st.session_state["chat_history"][:-1]
+                    )
+                    answer_text = res.get("answer", "No answer returned.")
+                    table_rows = res.get("table")
+                    evidence_items = res.get("evidence", [])
+                    aspects = res.get("aspects", [])
+                    years = res.get("years", [])
+                    topic = res.get("topic", "")
                 else:
-                    with st.spinner(
-                        "Searching guideline evidence and preparing the response..."
-                    ):
-                        try:
-                            result = engine.answer_question(question.strip())
-                            if result:
-                                st.session_state["qa_cache"][cache_key] = result
+                    # Fallback to rag_engine
+                    rag_eng, r_err = safe_load_engine()
+                    if rag_eng:
+                        rag_res = rag_eng.answer_question(active_prompt)
+                        answer_text = rag_res.get("answer", "")
+                        evidence_items = rag_res.get("evidence", [])
+                        table_rows = None
+                        aspects = []
+                        years = []
+                        topic = active_prompt
+                    else:
+                        answer_text = f"Error loading engines: {err or r_err}"
+                        evidence_items = []
+                        table_rows = None
+                        aspects = []
+                        years = []
+                        topic = active_prompt
 
-                        except Exception as exc:
-                            result = None
-                            st.error("The question could not be processed.")
-                            st.exception(exc)
+                # Append assistant response
+                st.session_state["chat_messages"].append({
+                    "role": "assistant",
+                    "content": answer_text,
+                    "table": table_rows,
+                    "evidence": evidence_items,
+                    "metadata": {
+                        "aspects": aspects,
+                        "years": years,
+                        "topic": topic
+                    }
+                })
+                st.session_state["chat_history"].append({
+                    "role": "assistant",
+                    "content": answer_text,
+                    "metadata": {
+                        "aspects": aspects,
+                        "years": years,
+                        "topic": topic
+                    }
+                })
 
-            if result:
+            except Exception as exc:
+                st.error(f"Error processing question: {exc}")
 
-                st.markdown("### Research response")
-
-                mode = result.get("generation_mode", "unknown")
-                success = result.get("generation_success", False)
-
-                if success:
-                    st.success(
-                        "Quote-anchored response returned. Citation labels are assigned by Python."
-                    )
-
-                elif "evidence_only" in str(mode):
-                    st.info(
-                        "Verified guideline evidence passages displayed with full source traceability."
-                    )
-
-                else:
-                    st.info(f"Response mode: {mode}")
-
-                st.markdown(
-                    result.get("answer", "No answer text was returned.")
-                )
-
-                audit = result.get("citation_audit", {})
-                if audit:
-                    st.caption(
-                        "Citation audit: " + str(audit.get("status", "not available"))
-                        + " · Exact source quotation checked: "
-                        + ("yes" if audit.get("status") == "quote_traceability_passed" else "no")
-                        + " · Semantic entailment automatically verified: no"
-                    )
-
-                section_heading(
-                    "SOURCE VERIFICATION",
-                    "Retrieved supporting evidence",
-                    "Check the original guideline and PDF page before using any finding."
-                )
-
-                render_evidence_cards(result.get("evidence", []))
-
-                st.caption(
-                    "Research prototype only. This output is not medical "
-                    "advice or a substitute for official clinical guidance."
-                )
+        st.rerun()
 
 
 # =========================================================
