@@ -142,19 +142,19 @@ h1, h2, h3, h4 {
     letter-spacing: -0.5px;
 }
 
-/* Force dark readable text across main markdown containers and content */
-[data-testid="stAppViewContainer"] .main p,
+/* Force dark readable text across main markdown containers and content, but NEVER inside buttons */
+[data-testid="stAppViewContainer"] .main p:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
 [data-testid="stAppViewContainer"] .main li,
 [data-testid="stAppViewContainer"] .main ul,
 [data-testid="stAppViewContainer"] .main ol,
-[data-testid="stAppViewContainer"] .main strong,
-[data-testid="stAppViewContainer"] .main em,
-[data-testid="stMarkdownContainer"] p,
+[data-testid="stAppViewContainer"] .main strong:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
+[data-testid="stAppViewContainer"] .main em:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
+[data-testid="stMarkdownContainer"]:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *) p:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
 [data-testid="stMarkdownContainer"] li,
 [data-testid="stMarkdownContainer"] ul,
 [data-testid="stMarkdownContainer"] ol,
-[data-testid="stMarkdownContainer"] strong,
-[data-testid="stMarkdownContainer"] em,
+[data-testid="stMarkdownContainer"] strong:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
+[data-testid="stMarkdownContainer"] em:not(button *):not([data-testid="baseButton-secondary"] *):not([data-testid="baseButton-primary"] *),
 [data-testid="stWidgetLabel"] p,
 [data-testid="stAppViewContainer"] label {
     color: #142B3B !important;
@@ -412,7 +412,11 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
 .stFormSubmitButton > button,
 [data-testid="stFormSubmitButton"] > button,
 [data-testid="stBaseButton-secondary"],
-[data-testid="stBaseButton-primary"] {
+[data-testid="stBaseButton-primary"],
+[data-testid="baseButton-secondary"],
+[data-testid="baseButton-primary"],
+button[kind="secondary"],
+button[kind="primary"] {
     background: var(--navy) !important;
     color: #FFFFFF !important;
     border: 1px solid var(--navy) !important;
@@ -422,18 +426,52 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
     transition: all 0.2s ease;
 }
 
-.stButton > button *,
-.stFormSubmitButton > button *,
-[data-testid="stFormSubmitButton"] > button *,
+/* Force pure white text on every element inside any button with highest specificity */
+.stButton button,
+.stButton button *,
+.stButton button p,
+.stButton button span,
+.stButton button div,
+.stFormSubmitButton button,
+.stFormSubmitButton button *,
+[data-testid="stFormSubmitButton"] button,
+[data-testid="stFormSubmitButton"] button *,
+[data-testid="stBaseButton-secondary"],
 [data-testid="stBaseButton-secondary"] *,
-[data-testid="stBaseButton-primary"] * {
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primary"] *,
+[data-testid="baseButton-secondary"],
+[data-testid="baseButton-secondary"] *,
+[data-testid="baseButton-secondary"] p,
+[data-testid="baseButton-secondary"] span,
+[data-testid="baseButton-secondary"] div,
+[data-testid="baseButton-primary"],
+[data-testid="baseButton-primary"] *,
+[data-testid="baseButton-primary"] p,
+[data-testid="baseButton-primary"] span,
+[data-testid="baseButton-primary"] div,
+[data-testid="stAppViewContainer"] button,
+[data-testid="stAppViewContainer"] button *,
+[data-testid="stAppViewContainer"] button p,
+[data-testid="stAppViewContainer"] button span,
+[data-testid="stAppViewContainer"] button div,
+button,
+button *,
+button p,
+button span,
+button div {
     color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
     fill: #FFFFFF !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 .stButton > button:hover,
 .stFormSubmitButton > button:hover,
-[data-testid="stFormSubmitButton"] > button:hover {
+[data-testid="stFormSubmitButton"] > button:hover,
+[data-testid="baseButton-secondary"]:hover,
+[data-testid="baseButton-primary"]:hover {
     background: var(--teal) !important;
     border-color: var(--teal) !important;
     transform: translateY(-2px);
@@ -1675,20 +1713,19 @@ elif page == "Ask TB Guidelines":
     # Suggested Prompts (Pills)
     st.markdown("**💡 Suggested Analytical Questions & Follow-ups:**")
     qa_suggestions = [
-        "What changed between 2017 and 2021 regarding rapid molecular testing and LPA?",
-        "Explain the second change in detail",
-        "What about 2025?",
-        "Summarise all the changes",
-        "What treatment regimens are recommended for MDR-TB?",
-        "What are the eligibility criteria for BPaLM treatment in 2025?"
+        ("📊 2017 vs 2021: Molecular Testing", "What changed between 2017 and 2021 regarding rapid molecular testing and LPA?"),
+        ("🔍 Explain second change in detail", "Explain the second change in detail"),
+        ("📈 What about 2025?", "What about 2025?"),
+        ("📋 Summarise all the changes", "Summarise all the changes"),
+        ("💊 MDR-TB Treatment Regimens", "What treatment regimens are recommended for MDR-TB?"),
+        ("🔬 2025 BPaLM Eligibility Criteria", "What are the eligibility criteria for BPaLM treatment in 2025?")
     ]
     sug_cols = st.columns(3)
     prompt_clicked = None
-    for i, suggestion in enumerate(qa_suggestions):
+    for i, (display_label, full_question) in enumerate(qa_suggestions):
         with sug_cols[i % 3]:
-            btn_label = f"📌 {suggestion[:34]}..." if len(suggestion) > 34 else f"📌 {suggestion}"
-            if st.button(btn_label, key=f"sug_btn_{i}", use_container_width=True, help=suggestion):
-                prompt_clicked = suggestion
+            if st.button(display_label, key=f"sug_btn_{i}", use_container_width=True, help=full_question):
+                prompt_clicked = full_question
 
     st.markdown("---")
 
